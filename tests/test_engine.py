@@ -121,6 +121,23 @@ def test_gap_analysis_already_at_target():
     assert "Already" in gaps["verdict"]
 
 
+def test_gap_analysis_all_skills_covered_but_below_target():
+    # Terse resume covers every JD skill, yet the score stays below target
+    # on textual similarity — the verdict must not claim that adding
+    # "0 missing skills" closes the gap.
+    resume = "Java Spring Boot Docker Kubernetes"
+    jd = ("We are hiring a senior Java engineer. The ideal candidate brings "
+          "deep Spring Boot experience, Docker containerisation, and "
+          "Kubernetes orchestration to a fast moving platform team building "
+          "cloud native services for enterprise customers across many regions.")
+    r = match(resume, jd)
+    assert r.missing_skills == []
+    assert r.score < 90.0
+    gaps = gap_analysis(r, target=90.0)
+    assert "Add 0" not in gaps["verdict"]
+    assert "textual" in gaps["verdict"]
+
+
 # --- vectoriser maths ------------------------------------------------------
 
 def test_cosine_orthogonal_vectors():

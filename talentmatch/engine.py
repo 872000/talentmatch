@@ -207,14 +207,26 @@ def rank(resume_texts: dict[str, str], jd_text: str, jd_name: str = "jd") -> lis
 
 def gap_analysis(result: MatchResult, target: float = 90.0) -> dict:
     """Report what skills to add so a resume would reach `target` score."""
+    if result.score >= target:
+        verdict = "Already at/above target."
+    elif not result.missing_skills:
+        # Every JD skill is covered, so the shortfall is textual
+        # similarity (wording/breadth), not a skill gap — saying
+        # "add 0 missing skills" would be nonsense advice.
+        verdict = (
+            "All JD skills are covered — the remaining gap is textual "
+            "similarity, not missing skills; add role-relevant keywords "
+            "and detail to the resume."
+        )
+    else:
+        verdict = (
+            f"Add {len(result.missing_skills)} missing skill(s) to close the gap."
+        )
     return {
         "current_score": result.score,
         "target": target,
         "gap": round(max(target - result.score, 0.0), 1),
         "add_these_skills": result.missing_skills,
         "skills_to_add_count": len(result.missing_skills),
-        "verdict": (
-            "Already at/above target." if result.score >= target
-            else f"Add {len(result.missing_skills)} missing skill(s) to close the gap."
-        ),
+        "verdict": verdict,
     }
