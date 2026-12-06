@@ -55,6 +55,12 @@ class TfIdf:
         self.vocab: list[str] = []
 
     def fit(self, documents: list[list[str]]) -> "TfIdf":
+        """Learn smoothed IDF weights from a collection of token lists.
+
+        Each term's weight is ``log((1 + n_docs) / (1 + df)) + 1``, so a
+        term present in every document still gets weight 1.0 rather than 0
+        and rare terms weigh more. Returns ``self`` for chaining.
+        """
         n_docs = len(documents)
         df: dict[str, int] = {}
         for doc in documents:
@@ -68,6 +74,12 @@ class TfIdf:
         return self
 
     def transform(self, tokens: list[str]) -> dict[str, float]:
+        """Convert tokens to a sparse TF-IDF vector (term -> weight).
+
+        Term frequency is normalised by document length; tokens not seen
+        during :meth:`fit` are ignored. Returns an empty dict for empty
+        input.
+        """
         counts: dict[str, int] = {}
         for tok in tokens:
             counts[tok] = counts.get(tok, 0) + 1
